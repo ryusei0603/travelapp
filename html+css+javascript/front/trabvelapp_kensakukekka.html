@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>検索結果 - よりみちナビ</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; background:#e9f1e6; color:#222; }
+    .wrap { max-width: 960px; margin: 24px auto 80px; padding: 16px; }
+    .title { text-align: center; font-weight: 700; letter-spacing: .1em; color:#b39b5e; font-size: 32px; margin-bottom: 16px; }
+    
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .back-btn { background:#6ea0d6; border-color:#5a8cc2; color:#fff; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+    .back-btn:hover { background:#5f96cf; }
+    
+    .search-info { background:#f6f3e5; border: 1px solid #d6d9c8; border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+    .search-info h3 { margin: 0 0 12px 0; color:#b39b5e; font-size: 18px; }
+    .route-info { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .route-item { display: flex; align-items: center; gap: 8px; }
+    .route-label { background:#efe3b2; color:#333; border-radius: 4px; padding: 4px 8px; font-size: 12px; font-weight: 700; }
+    .route-text { color:#333; font-size: 14px; }
+    
+    .results { display: flex; flex-direction: column; gap: 16px; }
+    .result-item { background:#f6f3e5; border: 1px solid #d6d9c8; border-radius: 10px; padding: 16px; box-shadow: 0 2px 4px rgba(0,0,0,.03); }
+    .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .result-time { font-size: 18px; font-weight: 700; color:#b39b5e; }
+    .result-duration { background:#e2eadf; color:#5d6a60; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+    
+    .route-details { display: grid; gap: 8px; }
+    .route-step { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e0e0e0; }
+    .route-step:last-child { border-bottom: none; }
+    .step-time { font-weight: 700; color:#b39b5e; min-width: 60px; }
+    .step-station { flex: 1; color:#333; }
+    .step-line { background:#6ea0d6; color:#fff; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+    .step-direction { color:#5d6a60; font-size: 12px; }
+    
+    .result-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:.5em; padding: 8px 12px; border-radius: 6px; border: 1px solid #bfc7b3; background:#eef3ea; color:#333; cursor:pointer; font-weight:600; text-decoration: none; font-size: 14px; }
+    .btn:hover { background:#e2eadf; }
+    .btn-primary { background:#6ea0d6; border-color:#5a8cc2; color:#fff; }
+    .btn-primary:hover { background:#5f96cf; }
+    .btn-secondary { background:#f0f0f0; border-color:#ccc; color:#666; }
+    .btn-secondary:hover { background:#e8e8e8; }
+    
+    .no-results { text-align: center; padding: 40px; color:#5d6a60; }
+    .no-results h3 { margin: 0 0 12px 0; color:#b39b5e; }
+    
+    .filter-section { background:#f6f3e5; border: 1px solid #d6d9c8; border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+    .filter-row { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+    .filter-row:last-child { margin-bottom: 0; }
+    .filter-label { font-weight: 700; color:#5d6a60; min-width: 80px; }
+     .filter-select { background:#ffffff; border: 2px solid #bfc7b3; border-radius: 6px; padding: 8px 12px; font-size: 14px; }
+     
+     .sightseeing-section { margin-top: 40px; }
+     .sightseeing-title { background:#f6f3e5; border: 1px solid #d6d9c8; border-radius: 10px; padding: 16px; text-align: center; margin-bottom: 20px; }
+     .sightseeing-title h3 { margin: 0; color:#b39b5e; font-size: 24px; font-weight: 700; }
+     
+     .sightseeing-item { background:#f6f3e5; border: 1px solid #d6d9c8; border-radius: 10px; padding: 16px; margin-bottom: 16px; display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: start; }
+     .sightseeing-image { background:#e9f1e6; border: 1px solid #d6d9c8; border-radius: 8px; padding: 20px; text-align: center; min-height: 150px; display: flex; align-items: center; justify-content: center; }
+     .sightseeing-image img { max-width: 100%; max-height: 120px; border-radius: 4px; }
+     .sightseeing-image .placeholder { color:#5d6a60; font-size: 14px; }
+     .sightseeing-info { padding: 8px 0; }
+     .sightseeing-name { font-size: 18px; font-weight: 700; color:#b39b5e; margin-bottom: 8px; }
+     .sightseeing-description { color:#333; line-height: 1.6; margin-bottom: 12px; }
+     .sightseeing-details { display: flex; gap: 16px; flex-wrap: wrap; }
+     .sightseeing-detail { background:#e2eadf; color:#5d6a60; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+     
+     @media (max-width: 640px) {
+       .route-info { grid-template-columns: 1fr; }
+       .result-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+       .result-actions { flex-direction: column; }
+       .filter-row { flex-direction: column; align-items: flex-start; }
+       .sightseeing-item { grid-template-columns: 1fr; }
+       .sightseeing-image { min-height: 120px; }
+     }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">検索結果</div>
+    
+    <div class="header">
+      <a href="trabvelapp_kensaku.html" class="back-btn">← 検索画面に戻る</a>
+    </div>
+    
+    <div class="search-info">
+      <h3>検索条件</h3>
+      <div class="route-info">
+        <div class="route-item">
+          <span class="route-label">出発地</span>
+          <span class="route-text">東京駅</span>
+        </div>
+        <div class="route-item">
+          <span class="route-label">目的地</span>
+          <span class="route-text">新宿駅</span>
+        </div>
+        <div class="route-item">
+          <span class="route-label">日時</span>
+          <span class="route-text">2024年1月15日 09:00出発</span>
+        </div>
+        <div class="route-item">
+          <span class="route-label">条件</span>
+          <span class="route-text">乗り換え回数優先</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="filter-section">
+      <div class="filter-row">
+        <span class="filter-label">並び順</span>
+        <select class="filter-select">
+          <option value="time">時刻順</option>
+          <option value="duration">所要時間順</option>
+          <option value="transfer">乗り換え回数順</option>
+        </select>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">表示件数</span>
+        <select class="filter-select">
+          <option value="1">1件</option>
+          <option value="2">5件</option>
+          <option value="5">10件</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="results">
+      <!-- 検索結果1 -->
+      <div class="result-item">
+        <div class="result-header">
+          <div class="result-time">09:15 → 09:45</div>
+          <div class="result-duration">所要時間 30分</div>
+        </div>
+        <div class="route-details">
+          <div class="route-step">
+            <span class="step-time">09:15</span>
+            <span class="step-station">東京駅</span>
+            <span class="step-line">JR山手線</span>
+            <span class="step-direction">新宿方面</span>
+          </div>
+          <div class="route-step">
+            <span class="step-time">09:45</span>
+            <span class="step-station">新宿駅</span>
+            <span class="step-line">到着</span>
+            <span class="step-direction"></span>
+          </div>
+        </div>
+        <div class="result-actions">
+          <a href="#" class="btn btn-primary">詳細を見る</a>
+          <a href="#" class="btn btn-secondary">地図で確認</a>
+        </div>
+      </div>
+      
+      <!-- 検索結果2 -->
+      <div class="result-item">
+        <div class="result-header">
+          <div class="result-time">09:30 → 10:15</div>
+          <div class="result-duration">所要時間 45分</div>
+        </div>
+        <div class="route-details">
+          <div class="route-step">
+            <span class="step-time">09:30</span>
+            <span class="step-station">東京駅</span>
+            <span class="step-line">JR中央線</span>
+            <span class="step-direction">新宿方面</span>
+          </div>
+          <div class="route-step">
+            <span class="step-time">10:15</span>
+            <span class="step-station">新宿駅</span>
+            <span class="step-line">到着</span>
+            <span class="step-direction"></span>
+          </div>
+        </div>
+        <div class="result-actions">
+          <a href="#" class="btn btn-primary">詳細を見る</a>
+          <a href="#" class="btn btn-secondary">地図で確認</a>
+        </div>
+      </div>
+      
+      <!-- 検索結果3（乗り換えあり） -->
+      <div class="result-item">
+        <div class="result-header">
+          <div class="result-time">09:00 → 10:30</div>
+          <div class="result-duration">所要時間 1時間30分</div>
+        </div>
+        <div class="route-details">
+          <div class="route-step">
+            <span class="step-time">09:00</span>
+            <span class="step-station">東京駅</span>
+            <span class="step-line">JR東海道線</span>
+            <span class="step-direction">小田原方面</span>
+          </div>
+          <div class="route-step">
+            <span class="step-time">09:45</span>
+            <span class="step-station">品川駅</span>
+            <span class="step-line">乗り換え</span>
+            <span class="step-direction">JR山手線</span>
+          </div>
+          <div class="route-step">
+            <span class="step-time">10:30</span>
+            <span class="step-station">新宿駅</span>
+            <span class="step-line">到着</span>
+            <span class="step-direction"></span>
+          </div>
+        </div>
+        <div class="result-actions">
+          <a href="#" class="btn btn-primary">詳細を見る</a>
+          <a href="#" class="btn btn-secondary">地図で確認</a>
+         </div>
+       </div>
+     </div>
+     
+     <!-- 目的地周辺の観光地セクション -->
+     <div class="sightseeing-section">
+       <div class="sightseeing-title">
+         <h3>目的地周辺の観光地</h3>
+       </div>
+       
+       <!-- 観光地① -->
+       <div class="sightseeing-item">
+         <div class="sightseeing-image">
+           <div class="placeholder">写真</div>
+         </div>
+         <div class="sightseeing-info">
+           <div class="sightseeing-name">新宿御苑</div>
+           <div class="sightseeing-description">
+             新宿駅から徒歩10分の距離にある、都心のオアシスとして親しまれている庭園です。四季折々の美しい花々と緑豊かな自然を楽しむことができ、特に春の桜と秋の紅葉は見事です。江戸時代から続く歴史ある庭園で、皇室の御苑としても知られています。
+           </div>
+           <div class="sightseeing-details">
+             <span class="sightseeing-detail">徒歩10分</span>
+             <span class="sightseeing-detail">入園料500円</span>
+             <span class="sightseeing-detail">9:00-16:00</span>
+             <span class="sightseeing-detail">月曜休園</span>
+           </div>
+         </div>
+       </div>
+       
+       <!-- 観光地② -->
+       <div class="sightseeing-item">
+         <div class="sightseeing-image">
+           <div class="placeholder">写真</div>
+         </div>
+         <div class="sightseeing-info">
+           <div class="sightseeing-name">東京都庁展望台</div>
+           <div class="sightseeing-description">
+             新宿駅から徒歩5分の東京都庁第一本庁舎45階にある無料の展望台です。202mの高さから東京の街並みを一望でき、天気が良い日には富士山も見ることができます。夜景も美しく、カップルや観光客に人気のスポットです。
+           </div>
+           <div class="sightseeing-details">
+             <span class="sightseeing-detail">徒歩5分</span>
+             <span class="sightseeing-detail">入場無料</span>
+             <span class="sightseeing-detail">9:30-23:00</span>
+             <span class="sightseeing-detail">年中無休</span>
+           </div>
+         </div>
+       </div>
+       
+       <!-- 観光地③ -->
+       <div class="sightseeing-item">
+         <div class="sightseeing-image">
+           <div class="placeholder">写真</div>
+         </div>
+         <div class="sightseeing-info">
+           <div class="sightseeing-name">明治神宮</div>
+           <div class="sightseeing-description">
+             新宿駅から電車で10分、原宿駅から徒歩3分の明治神宮は、都心にありながら70万平方メートルの広大な森に囲まれた神聖な場所です。初詣の参拝者数は日本一を誇り、一年を通じて多くの参拝者が訪れます。境内には宝物殿や御苑もあり、自然と歴史を同時に楽しめます。
+           </div>
+           <div class="sightseeing-details">
+             <span class="sightseeing-detail">電車10分</span>
+             <span class="sightseeing-detail">参拝無料</span>
+             <span class="sightseeing-detail">6:00-18:00</span>
+             <span class="sightseeing-detail">年中無休</span>
+           </div>
+         </div>
+       </div>
+     </div>
+   </div>
+
+  <script>
+    // 検索結果の経路情報を更新する関数
+    function updateRouteResults(searchData) {
+      if (!searchData.from || !searchData.to) return;
+      
+      // 検索結果1の経路情報を更新
+      const result1 = document.querySelector('.result-item:nth-child(1)');
+      if (result1) {
+        const station1 = result1.querySelector('.route-step:nth-child(1) .step-station');
+        const station2 = result1.querySelector('.route-step:nth-child(2) .step-station');
+        if (station1) station1.textContent = searchData.from;
+        if (station2) station2.textContent = searchData.to;
+      }
+      
+      // 検索結果2の経路情報を更新
+      const result2 = document.querySelector('.result-item:nth-child(2)');
+      if (result2) {
+        const station1 = result2.querySelector('.route-step:nth-child(1) .step-station');
+        const station2 = result2.querySelector('.route-step:nth-child(2) .step-station');
+        if (station1) station1.textContent = searchData.from;
+        if (station2) station2.textContent = searchData.to;
+      }
+      
+      // 検索結果3の経路情報を更新（乗り換えあり）
+      const result3 = document.querySelector('.result-item:nth-child(3)');
+      if (result3) {
+        const station1 = result3.querySelector('.route-step:nth-child(1) .step-station');
+        const station3 = result3.querySelector('.route-step:nth-child(3) .step-station');
+        if (station1) station1.textContent = searchData.from;
+        if (station3) station3.textContent = searchData.to;
+      }
+      
+      // 経由地がある場合の検索結果も更新
+      if (searchData.via && searchData.via.length > 0) {
+        // 経由地を含む経路の例を追加
+        addViaRouteResult(searchData);
+      }
+    }
+    
+    // 経由地を含む経路結果を追加する関数
+    function addViaRouteResult(searchData) {
+      const resultsContainer = document.querySelector('.results');
+      
+      // 経由地を含む経路結果を作成
+      const viaResult = document.createElement('div');
+      viaResult.className = 'result-item';
+      viaResult.innerHTML = `
+        <div class="result-header">
+          <div class="result-time">09:45 → 11:00</div>
+          <div class="result-duration">所要時間 1時間15分</div>
+        </div>
+        <div class="route-details">
+          <div class="route-step">
+            <span class="step-time">09:45</span>
+            <span class="step-station">${searchData.from}</span>
+            <span class="step-line">JR山手線</span>
+            <span class="step-direction">${searchData.via[0]}方面</span>
+          </div>
+          <div class="route-step">
+            <span class="step-time">10:30</span>
+            <span class="step-station">${searchData.via[0]}</span>
+            <span class="step-line">乗り換え</span>
+            <span class="step-direction">JR中央線</span>
+          </div>
+          <div class="route-step">
+            <span class="step-time">11:00</span>
+            <span class="step-station">${searchData.to}</span>
+            <span class="step-line">到着</span>
+            <span class="step-direction"></span>
+          </div>
+        </div>
+        <div class="result-actions">
+          <a href="#" class="btn btn-primary">詳細を見る</a>
+          <a href="#" class="btn btn-secondary">地図で確認</a>
+        </div>
+      `;
+      
+      resultsContainer.appendChild(viaResult);
+    }
+    
+    // 観光地データベース
+    const sightseeingData = {
+      '新宿駅': [
+        {
+          name: '新宿御苑',
+          description: '新宿駅から徒歩10分の距離にある、都心のオアシスとして親しまれている庭園です。四季折々の美しい花々と緑豊かな自然を楽しむことができ、特に春の桜と秋の紅葉は見事です。江戸時代から続く歴史ある庭園で、皇室の御苑としても知られています。',
+          details: ['徒歩10分', '入園料500円', '9:00-16:00', '月曜休園']
+        },
+        {
+          name: '東京都庁展望台',
+          description: '新宿駅から徒歩5分の東京都庁第一本庁舎45階にある無料の展望台です。202mの高さから東京の街並みを一望でき、天気が良い日には富士山も見ることができます。夜景も美しく、カップルや観光客に人気のスポットです。',
+          details: ['徒歩5分', '入場無料', '9:30-23:00', '年中無休']
+        },
+        {
+          name: '明治神宮',
+          description: '新宿駅から電車で10分、原宿駅から徒歩3分の明治神宮は、都心にありながら70万平方メートルの広大な森に囲まれた神聖な場所です。初詣の参拝者数は日本一を誇り、一年を通じて多くの参拝者が訪れます。境内には宝物殿や御苑もあり、自然と歴史を同時に楽しめます。',
+          details: ['電車10分', '参拝無料', '6:00-18:00', '年中無休']
+        }
+      ],
+      '渋谷駅': [
+        {
+          name: '渋谷スクランブル交差点',
+          description: '渋谷駅前にある世界で最も人通りの多い交差点として知られています。1回の青信号で約3000人が渡ると言われ、日本のエネルギッシュな都市文化を象徴する場所です。周辺には多くのショッピングモールや飲食店が立ち並んでいます。',
+          details: ['徒歩1分', '見学無料', '24時間', '年中無休']
+        },
+        {
+          name: '代々木公園',
+          description: '渋谷駅から徒歩15分の代々木公園は、都心にありながら広大な緑地を提供する公園です。ジョギングコースやテニスコート、バーベキューエリアなどがあり、週末には多くの家族連れで賑わいます。春の桜と秋の紅葉は特に美しく、都民の憩いの場となっています。',
+          details: ['徒歩15分', '入園無料', '5:00-20:00', '年中無休']
+        },
+        {
+          name: '代々木八幡宮',
+          description: '渋谷駅から徒歩20分の代々木八幡宮は、源頼朝が創建した歴史ある神社です。境内には樹齢800年を超える大銀杏があり、秋には見事な黄葉を見ることができます。学業成就や勝運のご利益があるとされ、受験生やスポーツ選手の参拝が多い神社です。',
+          details: ['徒歩20分', '参拝無料', '6:00-18:00', '年中無休']
+        }
+      ],
+      '東京駅': [
+        {
+          name: '皇居東御苑',
+          description: '東京駅から徒歩10分の皇居東御苑は、江戸城の本丸跡に造られた庭園です。四季折々の美しい花々と歴史的な建造物を楽しむことができ、特に春の桜と秋の紅葉は見事です。江戸時代の天守閣跡や富士見櫓など、歴史を感じられるスポットが多数あります。',
+          details: ['徒歩10分', '入園無料', '9:00-16:00', '月曜・金曜休園']
+        },
+        {
+          name: '東京駅丸の内駅舎',
+          description: '東京駅の丸の内側にある赤レンガの駅舎は、1914年に建てられた歴史的建造物です。ルネサンス様式の美しい外観は国の重要文化財に指定されており、夜間のライトアップも美しいです。駅舎内にはレストランやショップもあり、観光とショッピングを同時に楽しめます。',
+          details: ['駅直結', '見学無料', '24時間', '年中無休']
+        },
+        {
+          name: '日本橋',
+          description: '東京駅から徒歩15分の日本橋は、江戸時代から続く歴史ある橋です。現在の橋は1911年に架けられたもので、橋の中央には「日本国道路元標」が設置されています。周辺には三越本店や高島屋など老舗デパートが立ち並び、伝統とモダンが融合した街並みを楽しめます。',
+          details: ['徒歩15分', '見学無料', '24時間', '年中無休']
+        }
+      ],
+      '上野駅': [
+        {
+          name: '上野公園',
+          description: '上野駅から徒歩5分の上野公園は、日本初の都市公園として1873年に開園しました。春の桜の名所として知られ、約800本の桜が咲き誇る景色は圧巻です。園内には博物館や美術館、動物園などもあり、一日中楽しめる複合文化施設です。',
+          details: ['徒歩5分', '入園無料', '5:00-23:00', '年中無休']
+        },
+        {
+          name: '上野動物園',
+          description: '上野公園内にある上野動物園は、1882年に開園した日本最古の動物園です。パンダの飼育で有名で、多くの来園者がパンダを見るために訪れます。約400種の動物を飼育しており、家族連れに人気のスポットです。',
+          details: ['徒歩7分', '入園料600円', '9:30-17:00', '月曜休園']
+        },
+        {
+          name: '国立科学博物館',
+          description: '上野公園内にある国立科学博物館は、1877年に創立された日本で最も歴史のある博物館の一つです。恐竜の化石や隕石、江戸時代の科学技術など、自然科学の歴史を学ぶことができます。体験型の展示も多く、子供から大人まで楽しめます。',
+          details: ['徒歩8分', '入館料630円', '9:00-17:00', '月曜休館']
+        }
+      ]
+    };
+    
+    // 目的地に応じた観光地を表示する関数
+    function updateSightseeingSpots(destination) {
+      const sightseeingSection = document.querySelector('.sightseeing-section');
+      if (!sightseeingSection) return;
+      
+      // 既存の観光地アイテムを削除
+      const existingItems = sightseeingSection.querySelectorAll('.sightseeing-item');
+      existingItems.forEach(item => item.remove());
+      
+      // 目的地に対応する観光地データを取得
+      const spots = sightseeingData[destination] || sightseeingData['新宿駅']; // デフォルトは新宿駅
+      
+      // 観光地アイテムを動的に生成
+      spots.forEach((spot, index) => {
+        const sightseeingItem = document.createElement('div');
+        sightseeingItem.className = 'sightseeing-item';
+        sightseeingItem.innerHTML = `
+          <div class="sightseeing-image">
+            <div class="placeholder">写真</div>
+          </div>
+          <div class="sightseeing-info">
+            <div class="sightseeing-name">${spot.name}</div>
+            <div class="sightseeing-description">${spot.description}</div>
+            <div class="sightseeing-details">
+              ${spot.details.map(detail => `<span class="sightseeing-detail">${detail}</span>`).join('')}
+            </div>
+          </div>
+        `;
+        
+        sightseeingSection.appendChild(sightseeingItem);
+      });
+    }
+
+    (function () {
+      // セッションストレージから検索条件を取得
+      const searchData = JSON.parse(sessionStorage.getItem('searchData') || '{}');
+      
+      // 検索条件を画面に反映
+      if (searchData.from) {
+        document.querySelector('.route-item:nth-child(1) .route-text').textContent = searchData.from;
+      }
+      if (searchData.to) {
+        document.querySelector('.route-item:nth-child(2) .route-text').textContent = searchData.to;
+      }
+      if (searchData.date && searchData.time) {
+        const dateTimeText = searchData.date + ' ' + searchData.time + (searchData.mode === 'depart' ? '出発' : '到着');
+        document.querySelector('.route-item:nth-child(3) .route-text').textContent = dateTimeText;
+      }
+      
+      // 経由地がある場合は表示
+      if (searchData.via && searchData.via.length > 0) {
+        const routeInfo = document.querySelector('.route-info');
+        const viaItem = document.createElement('div');
+        viaItem.className = 'route-item';
+        viaItem.innerHTML = `
+          <span class="route-label">経由地</span>
+          <span class="route-text">${searchData.via.join(' → ')}</span>
+        `;
+        routeInfo.appendChild(viaItem);
+      }
+      
+      // 検索結果の経路情報も検索条件に合わせて更新
+      updateRouteResults(searchData);
+      
+      // 目的地に応じた観光地を表示
+      if (searchData.to) {
+        updateSightseeingSpots(searchData.to);
+      }
+      
+      // フィルター機能
+      const sortSelect = document.querySelector('.filter-section select:first-of-type');
+      const limitSelect = document.querySelector('.filter-section select:last-of-type');
+      
+      sortSelect.addEventListener('change', function() {
+        console.log('並び順変更:', this.value);
+        // ここで検索結果の並び替え処理を実装
+      });
+      
+      limitSelect.addEventListener('change', function() {
+        console.log('表示件数変更:', this.value);
+        // ここで表示件数の制限処理を実装
+      });
+      
+      // 詳細ボタンのクリック処理
+      document.querySelectorAll('.btn-primary').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          console.log('詳細表示');
+          // ここで詳細画面への遷移処理を実装
+        });
+      });
+      
+      // 地図ボタンのクリック処理
+      document.querySelectorAll('.btn-secondary').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          console.log('地図表示');
+          // ここで地図表示処理を実装
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
