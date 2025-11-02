@@ -34,7 +34,8 @@
     .optional { border:2px dashed #c4d0c1; border-radius: 8px; padding: 14px; margin-top: 8px; }
 
     .actions { margin-top: 28px; display:flex; justify-content:center; }
-    .search { width: 60%; font-size: 18px; padding: 14px; }
+    .search { width: 60%; font-size: 18px; padding: 14px; background-color: #ffffff; border: 2px solid #a8d5ba; color: #4f705d; }
+    .search:hover { background-color: #f0f8f4; }
 
     @media (max-width: 640px) {
       .row { grid-template-columns: 110px 1fr; }
@@ -98,7 +99,6 @@
 
           <div class="optional" id="optional-time" hidden>
             <div class="time-row">
-              <div class="muted">もう一つの時刻（任意）</div>
               <div class="time-select">
                 <select class="select" id="hour2"></select>
                 <span>時</span>
@@ -111,7 +111,6 @@
           </div>
 
           <div class="time-row" style="margin-top:8px">
-            <label class="muted"><input type="checkbox" id="toggle-optional"> 追加の時刻を指定（任意）</label>
           </div>
         </div>
       </div>
@@ -184,40 +183,44 @@
 
       const toggle = document.getElementById('toggle-optional');
       const optBox = document.getElementById('optional-time');
-      toggle.addEventListener('change', function () {
-        optBox.hidden = !toggle.checked;
-      });
+      if (toggle && optBox) {
+        toggle.addEventListener('change', function () {
+          optBox.hidden = !toggle.checked;
+        });
+      }
 
       // 検索ボタンのクリック処理
       const searchBtn = document.querySelector('.search');
-      searchBtn.addEventListener('click', function() {
-        // 検索条件を取得
-        const from = document.getElementById('from').value;
-        const to = document.getElementById('to').value;
-        const date = document.getElementById('date').value;
-        const mode = document.getElementById('mode').value;
-        const hour = document.getElementById('hour').value;
-        const minute = document.getElementById('minute').value;
-        
-        // 経由地を取得
-        const viaInputs = document.querySelectorAll('input[name="via[]"]');
-        const viaStations = Array.from(viaInputs).map(input => input.value).filter(value => value.trim() !== '');
-        
-        // 検索条件をセッションストレージに保存
-        const searchData = {
-          from: from,
-          to: to,
-          date: date,
-          mode: mode,
-          time: hour + ':' + minute,
-          via: viaStations
-        };
-        
-        sessionStorage.setItem('searchData', JSON.stringify(searchData));
-        
-        // 検索結果画面に遷移
-        window.location.href = 'trabvelapp_kensakukekka.html';
-      });
+      if (searchBtn) {
+        searchBtn.addEventListener('click', function() {
+          // 検索条件を取得
+          const from = document.getElementById('from').value;
+          const to = document.getElementById('to').value;
+          const date = document.getElementById('date').value;
+          const mode = document.getElementById('mode').value;
+          const hour = document.getElementById('hour').value;
+          const minute = document.getElementById('minute').value;
+          
+          // 経由地を取得
+          const viaInputs = document.querySelectorAll('input[name="via[]"]');
+          const viaStations = Array.from(viaInputs).map(input => input.value).filter(value => value.trim() !== '');
+          
+          // 検索条件をセッションストレージに保存
+          const searchData = {
+            from: from,
+            to: to,
+            date: date,
+            mode: mode,
+            time: hour + ':' + minute,
+            via: viaStations
+          };
+          
+          sessionStorage.setItem('searchData', JSON.stringify(searchData));
+          
+          // 検索結果画面に遷移
+          window.location.href = 'trabvelapp_kensakukekka.html';
+        });
+      }
     })();
   </script>
 </body>

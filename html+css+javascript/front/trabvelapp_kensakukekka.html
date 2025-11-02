@@ -12,8 +12,8 @@
     .title { text-align: center; font-weight: 700; letter-spacing: .1em; color:#b39b5e; font-size: 32px; margin-bottom: 16px; }
     
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    .back-btn { background:#6ea0d6; border-color:#5a8cc2; color:#fff; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; }
-    .back-btn:hover { background:#5f96cf; }
+    .back-btn { background-color: #ffffff; border: 2px solid #a8d5ba; color: #4f705d; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+    .back-btn:hover { background-color: #f0f8f4; }
     
     .search-info { background:#f6f3e5; border: 1px solid #d6d9c8; border-radius: 10px; padding: 16px; margin-bottom: 20px; }
     .search-info h3 { margin: 0 0 12px 0; color:#b39b5e; font-size: 18px; }
@@ -148,7 +148,6 @@
           </div>
         </div>
         <div class="result-actions">
-          <a href="#" class="btn btn-primary">詳細を見る</a>
           <a href="#" class="btn btn-secondary">地図で確認</a>
         </div>
       </div>
@@ -174,7 +173,6 @@
           </div>
         </div>
         <div class="result-actions">
-          <a href="#" class="btn btn-primary">詳細を見る</a>
           <a href="#" class="btn btn-secondary">地図で確認</a>
         </div>
       </div>
@@ -206,7 +204,6 @@
           </div>
         </div>
         <div class="result-actions">
-          <a href="#" class="btn btn-primary">詳細を見る</a>
           <a href="#" class="btn btn-secondary">地図で確認</a>
          </div>
        </div>
@@ -278,39 +275,115 @@
    </div>
 
   <script>
+    // 時刻を分単位に変換する関数
+    function timeToMinutes(timeStr) {
+      const [hours, minutes] = timeStr.split(':').map(Number);
+      return hours * 60 + minutes;
+    }
+    
+    // 分を時刻文字列に変換する関数
+    function minutesToTime(minutes) {
+      const hours = Math.floor(minutes / 60) % 24;
+      const mins = minutes % 60;
+      return String(hours).padStart(2, '0') + ':' + String(mins).padStart(2, '0');
+    }
+    
     // 検索結果の経路情報を更新する関数
     function updateRouteResults(searchData) {
       if (!searchData.from || !searchData.to) return;
       
-      // 検索結果1の経路情報を更新
+      // 出発時刻を取得（デフォルトは09:00）
+      const departTime = searchData.time || '09:00';
+      const departMinutes = timeToMinutes(departTime);
+      
+      // 検索結果1の経路情報を更新（所要時間30分）
       const result1 = document.querySelector('.result-item:nth-child(1)');
       if (result1) {
-        const station1 = result1.querySelector('.route-step:nth-child(1) .step-station');
-        const station2 = result1.querySelector('.route-step:nth-child(2) .step-station');
-        if (station1) station1.textContent = searchData.from;
-        if (station2) station2.textContent = searchData.to;
+        const arrivalMinutes = departMinutes + 30;
+        const arrivalTime = minutesToTime(arrivalMinutes);
+        
+        const time1 = result1.querySelector('.result-time');
+        const duration1 = result1.querySelector('.result-duration');
+        const step1_time = result1.querySelector('.route-step:nth-child(1) .step-time');
+        const step1_station = result1.querySelector('.route-step:nth-child(1) .step-station');
+        const step2_time = result1.querySelector('.route-step:nth-child(2) .step-time');
+        const step2_station = result1.querySelector('.route-step:nth-child(2) .step-station');
+        
+        if (time1) time1.textContent = departTime + ' → ' + arrivalTime;
+        if (duration1) duration1.textContent = '所要時間 30分';
+        if (step1_time) step1_time.textContent = departTime;
+        if (step1_station) step1_station.textContent = searchData.from;
+        if (step2_time) step2_time.textContent = arrivalTime;
+        if (step2_station) step2_station.textContent = searchData.to;
       }
       
-      // 検索結果2の経路情報を更新
+      // 検索結果2の経路情報を更新（所要時間45分）
       const result2 = document.querySelector('.result-item:nth-child(2)');
       if (result2) {
-        const station1 = result2.querySelector('.route-step:nth-child(1) .step-station');
-        const station2 = result2.querySelector('.route-step:nth-child(2) .step-station');
-        if (station1) station1.textContent = searchData.from;
-        if (station2) station2.textContent = searchData.to;
+        const depart2Minutes = departMinutes + 15; // 15分後出発
+        const depart2Time = minutesToTime(depart2Minutes);
+        const arrival2Minutes = depart2Minutes + 45;
+        const arrival2Time = minutesToTime(arrival2Minutes);
+        
+        const time2 = result2.querySelector('.result-time');
+        const duration2 = result2.querySelector('.result-duration');
+        const step1_time = result2.querySelector('.route-step:nth-child(1) .step-time');
+        const step1_station = result2.querySelector('.route-step:nth-child(1) .step-station');
+        const step2_time = result2.querySelector('.route-step:nth-child(2) .step-time');
+        const step2_station = result2.querySelector('.route-step:nth-child(2) .step-station');
+        
+        if (time2) time2.textContent = depart2Time + ' → ' + arrival2Time;
+        if (duration2) duration2.textContent = '所要時間 45分';
+        if (step1_time) step1_time.textContent = depart2Time;
+        if (step1_station) step1_station.textContent = searchData.from;
+        if (step2_time) step2_time.textContent = arrival2Time;
+        if (step2_station) step2_station.textContent = searchData.to;
       }
       
-      // 検索結果3の経路情報を更新（乗り換えあり）
+      // 検索結果3の経路情報を更新（乗り換えあり、所要時間1時間30分）
       const result3 = document.querySelector('.result-item:nth-child(3)');
       if (result3) {
-        const station1 = result3.querySelector('.route-step:nth-child(1) .step-station');
-        const station3 = result3.querySelector('.route-step:nth-child(3) .step-station');
-        if (station1) station1.textContent = searchData.from;
-        if (station3) station3.textContent = searchData.to;
+        const depart3Minutes = departMinutes;
+        const depart3Time = minutesToTime(depart3Minutes);
+        const arrival3Minutes = depart3Minutes + 90;
+        const arrival3Time = minutesToTime(arrival3Minutes);
+        
+        // 経由地がある場合は表示、ない場合は非表示
+        if (searchData.via && searchData.via.length > 0) {
+          result3.style.display = '';
+          
+          const transferMinutes = depart3Minutes + 45; // 45分後に乗り換え
+          const transferTime = minutesToTime(transferMinutes);
+          
+          const time3 = result3.querySelector('.result-time');
+          const duration3 = result3.querySelector('.result-duration');
+          const step1_time = result3.querySelector('.route-step:nth-child(1) .step-time');
+          const step1_station = result3.querySelector('.route-step:nth-child(1) .step-station');
+          const step2_time = result3.querySelector('.route-step:nth-child(2) .step-time');
+          const step2_station = result3.querySelector('.route-step:nth-child(2) .step-station');
+          const step3_time = result3.querySelector('.route-step:nth-child(3) .step-time');
+          const step3_station = result3.querySelector('.route-step:nth-child(3) .step-station');
+          
+          if (time3) time3.textContent = depart3Time + ' → ' + arrival3Time;
+          if (duration3) duration3.textContent = '所要時間 1時間30分';
+          if (step1_time) step1_time.textContent = depart3Time;
+          if (step1_station) step1_station.textContent = searchData.from;
+          if (step2_time) step2_time.textContent = transferTime;
+          if (step2_station) step2_station.textContent = searchData.via[0];
+          if (step3_time) step3_time.textContent = arrival3Time;
+          if (step3_station) step3_station.textContent = searchData.to;
+        } else {
+          result3.style.display = 'none';
+        }
       }
       
       // 経由地がある場合の検索結果も更新
       if (searchData.via && searchData.via.length > 0) {
+        // 既存の経由地検索結果があれば削除
+        const existingViaResult = document.querySelector('.result-item.via-route');
+        if (existingViaResult) {
+          existingViaResult.remove();
+        }
         // 経由地を含む経路の例を追加
         addViaRouteResult(searchData);
       }
@@ -320,36 +393,55 @@
     function addViaRouteResult(searchData) {
       const resultsContainer = document.querySelector('.results');
       
+      // 出発時刻を取得（デフォルトは09:00）
+      const departTime = searchData.time || '09:00';
+      const departMinutes = timeToMinutes(departTime);
+      
+      // 経由地までの所要時間（45分）
+      const viaArrivalMinutes = departMinutes + 45;
+      const viaArrivalTime = minutesToTime(viaArrivalMinutes);
+      
+      // 目的地までの所要時間（経由地からさらに30分）
+      const finalArrivalMinutes = viaArrivalMinutes + 30;
+      const finalArrivalTime = minutesToTime(finalArrivalMinutes);
+      
+      // 総所要時間
+      const totalMinutes = finalArrivalMinutes - departMinutes;
+      const totalHours = Math.floor(totalMinutes / 60);
+      const totalMins = totalMinutes % 60;
+      const durationText = totalHours > 0 
+        ? `所要時間 ${totalHours}時間${totalMins}分` 
+        : `所要時間 ${totalMins}分`;
+      
       // 経由地を含む経路結果を作成
       const viaResult = document.createElement('div');
-      viaResult.className = 'result-item';
+      viaResult.className = 'result-item via-route';
       viaResult.innerHTML = `
         <div class="result-header">
-          <div class="result-time">09:45 → 11:00</div>
-          <div class="result-duration">所要時間 1時間15分</div>
+          <div class="result-time">${departTime} → ${finalArrivalTime}</div>
+          <div class="result-duration">${durationText}</div>
         </div>
         <div class="route-details">
           <div class="route-step">
-            <span class="step-time">09:45</span>
+            <span class="step-time">${departTime}</span>
             <span class="step-station">${searchData.from}</span>
             <span class="step-line">JR山手線</span>
             <span class="step-direction">${searchData.via[0]}方面</span>
           </div>
           <div class="route-step">
-            <span class="step-time">10:30</span>
+            <span class="step-time">${viaArrivalTime}</span>
             <span class="step-station">${searchData.via[0]}</span>
             <span class="step-line">乗り換え</span>
             <span class="step-direction">JR中央線</span>
           </div>
           <div class="route-step">
-            <span class="step-time">11:00</span>
+            <span class="step-time">${finalArrivalTime}</span>
             <span class="step-station">${searchData.to}</span>
             <span class="step-line">到着</span>
             <span class="step-direction"></span>
           </div>
         </div>
         <div class="result-actions">
-          <a href="#" class="btn btn-primary">詳細を見る</a>
           <a href="#" class="btn btn-secondary">地図で確認</a>
         </div>
       `;
